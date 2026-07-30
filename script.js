@@ -150,34 +150,38 @@ const submitBtn = document.getElementById('submitBtn');
 const statusEl = document.getElementById('formStatus');
 const emailInput = document.getElementById('emailInput');
 
-const systemeConfigured = !CONFIG.systeme.formAction.includes('YOUR-SUBDOMAIN');
+// The waitlist form is currently commented out of index.html (replaced by
+// the direct "Get Your Copy Now" button), so skip wiring it up when absent.
+if (form) {
+  const systemeConfigured = !CONFIG.systeme.formAction.includes('YOUR-SUBDOMAIN');
 
-if (systemeConfigured) {
-  form.action = CONFIG.systeme.formAction;
-  form.method = 'POST';
-  emailInput.name = CONFIG.systeme.emailFieldName;
+  if (systemeConfigured) {
+    form.action = CONFIG.systeme.formAction;
+    form.method = 'POST';
+    emailInput.name = CONFIG.systeme.emailFieldName;
 
-  Object.entries(CONFIG.systeme.hiddenFields).forEach(([name, value]) => {
-    const hidden = document.createElement('input');
-    hidden.type = 'hidden';
-    hidden.name = name;
-    hidden.value = value;
-    form.appendChild(hidden);
-  });
+    Object.entries(CONFIG.systeme.hiddenFields).forEach(([name, value]) => {
+      const hidden = document.createElement('input');
+      hidden.type = 'hidden';
+      hidden.name = name;
+      hidden.value = value;
+      form.appendChild(hidden);
+    });
 
-  // Let the browser submit natively — Systeme.io takes it from here.
-  form.addEventListener('submit', () => {
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Sending…';
-  });
-} else {
-  // Not connected yet — block submission with a clear message instead
-  // of silently failing.
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    statusEl.textContent = "Not connected yet — add your Systeme.io form action URL in CONFIG.systeme.formAction.";
-    statusEl.className = 'form-status show err';
-  });
+    // Let the browser submit natively — Systeme.io takes it from here.
+    form.addEventListener('submit', () => {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending…';
+    });
+  } else {
+    // Not connected yet — block submission with a clear message instead
+    // of silently failing.
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      statusEl.textContent = "Not connected yet — add your Systeme.io form action URL in CONFIG.systeme.formAction.";
+      statusEl.className = 'form-status show err';
+    });
+  }
 }
 
 // Footer copyright year
